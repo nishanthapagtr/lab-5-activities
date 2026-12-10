@@ -14,6 +14,30 @@ public static class InputValidator
     /// </summary>
     public static string CheckPasswordStrength(string password)
     {
+        if (password.Length < 8)
+            return "Password must be at least 8 characters long.";
+
+        bool hasSpace = false;
+        bool hasLetter = false;
+        bool hasDigit = false;
+
+        foreach (char ch in password)
+        {
+            if (char.IsWhiteSpace(ch))
+                hasSpace = true;
+            if (char.IsLetter(ch))
+                hasLetter = true;
+            if (char.IsDigit(ch))
+                hasDigit = true;
+        }
+
+        if (hasSpace)
+            return "Password cannot contain spaces.";
+        if (!hasLetter)
+            return "Password must contain at least one letter.";
+        if (!hasDigit)
+            return "Password must contain at least one digit.";
+
         return null;   // TODO (Task 1)
     }
 
