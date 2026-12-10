@@ -88,6 +88,13 @@ public class AuthService
     /// </summary>
     public bool ChangePassword(User user, string currentPassword, string newPassword)
     {
-        return false;   // TODO (Task 3)
+        if (!PasswordHasher.Verify(currentPassword, user.Salt, user.PasswordHash))
+            return false;
+
+        user.Salt = PasswordHasher.CreateSalt();
+        user.PasswordHash = PasswordHasher.Hash(newPassword, user.Salt);
+        repository.Save(users);
+        Logger.GetInstance().Log("Changed password.");
+        return true;   // TODO (Task 3)
     }
 }
