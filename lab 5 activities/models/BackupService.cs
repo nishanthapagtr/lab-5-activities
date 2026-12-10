@@ -24,7 +24,15 @@ public class BackupService
     /// </summary>
     public string CreateBackup()
     {
-        return null;   // TODO (Task 5)
+
+        Directory.CreateDirectory(backupFolder);
+        string fileName = "results_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json";
+        string path = Path.Combine(backupFolder, fileName);
+
+        File.Copy(dataFile, path);
+        Logger.GetInstance().Log("Created backup " + fileName + ".");
+        return path;
+       // TODO (Task 5)
     }
 
     /// <summary>
@@ -33,7 +41,23 @@ public class BackupService
     /// </summary>
     public bool Restore(string backupPath)
     {
-        return false;   // TODO (Task 5)
+        try
+        {
+            string json = File.ReadAllText(backupPath);
+            List<Player> players = JsonSerializer.Deserialize<List<Player>>(json);
+            if (players == null)
+                return false;
+        }
+        catch (JsonException)
+        {
+            Logger.GetInstance().Log("Refused invalid backup " + Path.GetFileName(backupPath) + ".");
+            return false;
+        }
+
+        File.Copy(backupPath, dataFile, true);
+        Logger.GetInstance().Log("Restored backup " + Path.GetFileName(backupPath) + ".");
+        return true;
+        // TODO (Task 5)
     }
 
     // ------------------------------------------------------------ Given
